@@ -1,57 +1,61 @@
-"""Предобработка, регрессор и метрики на отложенной выборке."""
+"""Пайплайн CatBoost и метрики на отложенных выборках."""
 
 import numpy as np
-from sklearn.compose import ColumnTransformer
-from sklearn.dummy import DummyRegressor
-from sklearn.ensemble import HistGradientBoostingRegressor
+from catboost import CatBoostRegressor
+from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
+from sklearn.impute import SimpleImputer
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OrdinalEncoder
 
 from rental_ml.data import CATEGORICAL_FEATURES, NUMERIC_FEATURES, RANDOM_STATE
 
 
 def make_preprocessor() -> ColumnTransformer:
-    return ColumnTransformer([
-        ("numeric", "passthrough", NUMERIC_FEATURES),
-        (
-            "categorical",
-            OrdinalEncoder(
-                handle_unknown="use_encoded_value",
-                unknown_value=np.nan,
-                max_categories=128,
+    preprocessor = ColumnTransformer(
+        [
+            ("numeric", "passthrough", NUMERIC_FEATURES),
+            (
+                "categorical",
+                SimpleImputer(
+                    strategy="constant",
+                    fill_value="__missing__",
+                    keep_empty_features=True,
+                ),
+                CATEGORICAL_FEATURES,
             ),
-            CATEGORICAL_FEATURES,
-        ),
-    ])
+        ],
+        verbose_feature_names_out=False,
+    )
+    return preprocessor.set_output(transform="pandas")
 
 
-def make_regressor() -> HistGradientBoostingRegressor:
-    return HistGradientBoostingRegressor(
-        loss="absolute_error",
-        learning_rate=0.08,
-        max_iter=250,
-        max_leaf_nodes=31,
-        min_samples_leaf=25,
-        l2_regularization=1.0,
-        early_stopping=False,
-        categorical_features=[False] * len(NUMERIC_FEATURES)
-        + [True] * len(CATEGORICAL_FEATURES),
-        random_state=RANDOM_STATE,
+def make_regressor() -> TransformedTargetRegressor:
+    model = CatBoostRegressor(
+        cat_features=CATEGORICAL_FEATURES,
+        loss_function="RMSE",
+        iterations=800,
+        depth=7,
+        learning_rate=0.05,
+        max_ctr_complexity=1,
+        random_seed=RANDOM_STATE,
+        thread_count=2,
+        allow_writing_files=False,
+        verbose=False,
+    )
+    return TransformedTargetRegressor(
+        regressor=model,
+        func=np.log1p,
+        inverse_func=np.expm1,
     )
 
 
 def evaluate(y_train, y_test, predictions) -> dict[str, float]:
-    baseline = DummyRegressor(strategy="median").fit(
-        np.zeros((len(y_train), 1)), y_train
-    )
+    baseline = np.full(len(y_test), np.median(y_train))
     return {
         "mae_gbp": float(mean_absolute_error(y_test, predictions)),
         "rmse_gbp": float(root_mean_squared_error(y_test, predictions)),
         "r2": float(r2_score(y_test, predictions)),
-        "baseline_mae_gbp": float(mean_absolute_error(
-            y_test, baseline.predict(np.zeros((len(y_test), 1)))
-        )),
+        "baseline_mae_gbp": float(mean_absolute_error(y_test, baseline)),
     }
 
 
