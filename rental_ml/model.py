@@ -5,6 +5,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OrdinalEncoder
 
 from rental_ml.data import CATEGORICAL_FEATURES, NUMERIC_FEATURES, RANDOM_STATE
@@ -48,3 +49,10 @@ def evaluate(y_train, y_test, predictions) -> dict[str, float]:
             y_test, baseline.predict(np.zeros((len(y_test), 1)))
         )),
     }
+
+
+def build_pipeline() -> Pipeline:
+    return Pipeline([
+        ("preprocess", make_preprocessor()),
+        ("regressor", make_regressor()),
+    ])
