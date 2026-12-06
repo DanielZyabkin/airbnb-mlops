@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pandas as pd
+from catboost import CatBoostRegressor
 from fastapi import FastAPI, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sklearn.pipeline import Pipeline
@@ -35,6 +36,9 @@ class RentalPrediction(BaseModel):
 async def lifespan(app: FastAPI):
     path = Path(os.getenv("MODEL_PATH", "artifacts/model.pkl"))
     pipeline = load_pipeline(path)
+    regressor = pipeline.named_steps.get("regressor")
+    if not isinstance(getattr(regressor, "regressor_", None), CatBoostRegressor):
+        raise ValueError("Артефакт должен содержать обученный CatBoost")
     if list(pipeline.feature_names_in_) != list(RentalInput.model_fields):
         raise ValueError("Схема входов модели не совпадает со схемой лондонских объявлений")
     yield {"pipeline": pipeline}
