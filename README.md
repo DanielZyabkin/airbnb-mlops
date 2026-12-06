@@ -7,8 +7,9 @@
 
 ## Данные и модель
 
-Используется тот же подготовленный CSV, что и в [референсе][reference],
-`s3://mlops26-course-bucket/prepared/listings.csv` в Yandex Object Storage.
+Датасет содержит три снимка лондонских объявлений Airbnb за 2026 год.
+Подготовленный CSV хранится в Yandex Object Storage по адресу
+`s3://mlops26-course-bucket/prepared/listings.csv`.
 Обучение читает объект напрямую через `boto3.get_object` и передаёт
 поток в pandas. Целевая переменная — `price`.
 
@@ -121,5 +122,3 @@ jupyter lab
 ```sh
 python -m rental_ml.train --model-path artifacts/model.pkl
 ```
-
-[reference]: https://github.com/makuznetsov03/mlops-hse/blob/main/.env.example
