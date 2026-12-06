@@ -122,12 +122,12 @@ jupyter lab
 
 - `notebooks/01_training.ipynb` сравнивает CatBoost и Random Forest и показывает критерий выбора.
 - `notebooks/02_pipeline.ipynb` записывает итоговый Pipeline в `artifacts/model.pkl` и проверяет прогнозы после загрузки.
-- `rental_ml/data.py` и `rental_ml/model.py` содержат загрузку, разбиение и сборку Pipeline.
-- `rental_ml/train.py` и `rental_ml/api.py` — точки входа контейнеров. Dockerfile находятся в `docker/`.
+- `src/data.py` и `src/model.py` содержат загрузку, разбиение и сборку Pipeline.
+- `src/train.py` и `src/app.py` — точки входа контейнеров. Dockerfile находятся в `docker/`.
 - `requirements/` содержит зависимости образов, `requirements.txt` добавляет Jupyter.
 
 Для обучения без Jupyter выполните:
 
 ```sh
-python -m rental_ml.train --model-path artifacts/model.pkl
+python -m src.train --model-path artifacts/model.pkl
 ```

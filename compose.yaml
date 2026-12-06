@@ -2,7 +2,7 @@ services:
   train:
     build:
       context: .
-      dockerfile: docker/train.Dockerfile
+      dockerfile: docker/Dockerfile.train
     environment:
       S3_URI: ${S3_URI:-}
       S3_BUCKET: ${S3_BUCKET:-}
@@ -19,7 +19,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: docker/api.Dockerfile
+      dockerfile: docker/Dockerfile.api
     depends_on:
       train:
         condition: service_completed_successfully

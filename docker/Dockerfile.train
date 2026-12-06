@@ -6,7 +6,7 @@ ENV PYTHONUNBUFFERED=1 \
     MODEL_PATH=/models/model.pkl
 
 COPY requirements/model.txt requirements/train.txt ./requirements/
-COPY rental_ml/__init__.py rental_ml/artifacts.py rental_ml/data.py rental_ml/model.py rental_ml/train.py ./rental_ml/
+COPY src/__init__.py src/artifacts.py src/data.py src/model.py src/train.py ./src/
 RUN python -m pip install --no-cache-dir --no-compile -r requirements/train.txt
 
-CMD ["python", "-m", "rental_ml.train"]
+CMD ["python", "-m", "src.train"]
