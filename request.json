@@ -1,0 +1,10 @@
+{
+  "area": 72,
+  "rooms": 2,
+  "bathroom": 1,
+  "parking_spaces": 1,
+  "floor": 5,
+  "city": "São Paulo",
+  "pets_allowed": true,
+  "furnished": false
+}
