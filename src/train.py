@@ -5,9 +5,9 @@ import os
 from argparse import ArgumentParser
 from pathlib import Path
 
-from rental_ml.artifacts import save_pipeline
-from rental_ml.data import TARGET, S3Settings, load_rentals, split_rentals
-from rental_ml.model import evaluate_models, select_model
+from src.artifacts import save_pipeline
+from src.data import TARGET, S3Settings, load_rentals, split_rentals
+from src.model import evaluate_models, select_model
 
 
 def main() -> None:
