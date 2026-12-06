@@ -16,7 +16,11 @@ def make_preprocessor() -> ColumnTransformer:
         ("numeric", "passthrough", NUMERIC_FEATURES),
         (
             "categorical",
-            OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=np.nan),
+            OrdinalEncoder(
+                handle_unknown="use_encoded_value",
+                unknown_value=np.nan,
+                max_categories=128,
+            ),
             CATEGORICAL_FEATURES,
         ),
     ])
@@ -42,10 +46,10 @@ def evaluate(y_train, y_test, predictions) -> dict[str, float]:
         np.zeros((len(y_train), 1)), y_train
     )
     return {
-        "mae_brl": float(mean_absolute_error(y_test, predictions)),
-        "rmse_brl": float(root_mean_squared_error(y_test, predictions)),
+        "mae_gbp": float(mean_absolute_error(y_test, predictions)),
+        "rmse_gbp": float(root_mean_squared_error(y_test, predictions)),
         "r2": float(r2_score(y_test, predictions)),
-        "baseline_mae_brl": float(mean_absolute_error(
+        "baseline_mae_gbp": float(mean_absolute_error(
             y_test, baseline.predict(np.zeros((len(y_test), 1)))
         )),
     }

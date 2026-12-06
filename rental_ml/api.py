@@ -1,4 +1,4 @@
-"""HTTP API для прогноза месячной аренды."""
+"""HTTP API для прогноза цены за ночь."""
 
 import os
 from contextlib import asynccontextmanager
@@ -15,28 +15,32 @@ from rental_ml.artifacts import load_pipeline
 class RentalInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, str_strip_whitespace=True)
 
-    area: float = Field(gt=0, description="Площадь в м²")
-    rooms: int = Field(ge=0, description="Число комнат")
-    bathroom: int = Field(ge=0, description="Число ванных")
-    parking_spaces: int = Field(ge=0)
-    floor: int | None = Field(default=None, description="Этаж, если известен")
-    city: str = Field(min_length=1)
-    pets_allowed: bool
-    furnished: bool
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    accommodates: int = Field(ge=1, description="Максимальное число гостей")
+    bathrooms: float | None = Field(default=None, ge=0)
+    bedrooms: float | None = Field(default=None, ge=0)
+    beds: float | None = Field(default=None, ge=0)
+    minimum_nights: int = Field(ge=1)
+    neighbourhood_cleansed: str = Field(min_length=1, description="Район Лондона")
+    property_type: str = Field(min_length=1)
+    room_type: str = Field(min_length=1)
 
 
 class RentalPrediction(BaseModel):
-    predicted_monthly_rent_brl: float
+    predicted_nightly_price_gbp: float
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     path = Path(os.getenv("MODEL_PATH", "artifacts/model.pkl"))
     pipeline = load_pipeline(path)
+    if list(pipeline.feature_names_in_) != list(RentalInput.model_fields):
+        raise ValueError("Схема входов модели не совпадает со схемой лондонских объявлений")
     yield {"pipeline": pipeline}
 
 
-app = FastAPI(title="Прогноз аренды жилья", version="1.0", lifespan=lifespan)
+app = FastAPI(title="Прогноз цены Airbnb в Лондоне", version="2.0", lifespan=lifespan)
 
 
 @app.get("/health")
@@ -49,4 +53,4 @@ def predict(rental: RentalInput, request: Request) -> RentalPrediction:
     pipeline: Pipeline = request.state.pipeline
     features = pd.DataFrame([rental.model_dump()])
     prediction = pipeline.predict(features)[0]
-    return RentalPrediction(predicted_monthly_rent_brl=round(float(prediction), 2))
+    return RentalPrediction(predicted_nightly_price_gbp=round(float(prediction), 2))
