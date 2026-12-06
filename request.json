@@ -1,10 +1,12 @@
 {
-  "area": 72,
-  "rooms": 2,
-  "bathroom": 1,
-  "parking_spaces": 1,
-  "floor": 5,
-  "city": "São Paulo",
-  "pets_allowed": true,
-  "furnished": false
+  "latitude": 51.54,
+  "longitude": -0.14,
+  "accommodates": 4,
+  "bathrooms": 1.0,
+  "bedrooms": 2,
+  "beds": 2,
+  "minimum_nights": 3,
+  "neighbourhood_cleansed": "Camden",
+  "property_type": "Entire rental unit",
+  "room_type": "Entire home/apt"
 }
