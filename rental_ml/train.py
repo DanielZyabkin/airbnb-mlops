@@ -6,8 +6,8 @@ from argparse import ArgumentParser
 from pathlib import Path
 
 from rental_ml.artifacts import save_pipeline
-from rental_ml.data import FEATURES, TARGET, S3Settings, load_rentals, split_rentals
-from rental_ml.model import build_pipeline, evaluate
+from rental_ml.data import TARGET, S3Settings, load_rentals, split_rentals
+from rental_ml.model import evaluate_models, select_model
 
 
 def main() -> None:
@@ -27,13 +27,14 @@ def main() -> None:
         f"Train rows: {len(train)}, validation: {len(validation)}, test: {len(test)}",
         flush=True,
     )
-    pipeline = build_pipeline().fit(train[FEATURES], train[TARGET])
+    winner, pipelines, validation_scores = select_model(train, validation)
     metrics = {
-        name: evaluate(train[TARGET], split[TARGET], pipeline.predict(split[FEATURES]))
-        for name, split in (("validation", validation), ("test", test))
+        "selected_model": winner,
+        "validation": validation_scores,
+        "test": evaluate_models(pipelines, train[TARGET], test),
     }
     print(json.dumps(metrics, sort_keys=True, allow_nan=False), flush=True)
-    save_pipeline(pipeline, args.model_path)
+    save_pipeline(pipelines[winner], args.model_path)
     print(f"Saved {args.model_path}", flush=True)
 
 
