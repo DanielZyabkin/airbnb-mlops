@@ -1,0 +1,18 @@
+services:
+  train:
+    build:
+      context: .
+      dockerfile: docker/train.Dockerfile
+    environment:
+      S3_URI: ${S3_URI:-}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+      S3_UNSIGNED: ${S3_UNSIGNED:-true}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+    volumes:
+      - model-data:/models
+
+volumes:
+  model-data:

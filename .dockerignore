@@ -1,0 +1,5 @@
+**
+!requirements/
+!requirements/*.txt
+!rental_ml/
+!rental_ml/*.py
