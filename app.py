@@ -19,13 +19,15 @@ st.set_page_config(page_title="Ночь в Лондоне", layout="wide")
 st.title("Ночь в Лондоне")
 st.caption("Прогнозы в GBP за ночь · одна строка на объявление")
 budget = st.sidebar.number_input("Бюджет за ночь, £", min_value=0, value=150, step=10)
-demo = st.sidebar.checkbox("Синтетический пример", value=True)
-labels = ["Базовая", "Новая"]
+built_in = st.sidebar.checkbox("Готовые прогнозы Airbnb", value=True)
+labels = ["Июнь 2026", "Сентябрь 2026"] if built_in else ["Базовая", "Новая"]
+if built_in:
+    st.caption("Лондон · Random Forest · min_samples_leaf=1 · прогнозы из ноутбука 03")
 samples = {}
 for col, label, month in zip(st.columns(2), labels, ["june", "september"]):
     with col:
         st.subheader(label)
-        if demo:
+        if built_in:
             file = Path(__file__).parent / "examples" / f"{month}.csv"
         else:
             file = st.file_uploader("CSV с колонкой prediction", type="csv", key=month)
@@ -42,7 +44,7 @@ for col, label, month in zip(st.columns(2), labels, ["june", "september"]):
                  f"Среднее £{values.mean():.2f} · P90 £{values.quantile(.9):.2f}")
 
 if not samples:
-    st.info("Выберите CSV или включите пример.")
+    st.info("Выберите CSV или включите готовые прогнозы.")
     st.stop()
 
 if len(samples) == 2:
