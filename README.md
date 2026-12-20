@@ -131,3 +131,17 @@ jupyter lab
 ```sh
 python -m src.train --model-path artifacts/model.pkl
 ```
+
+## ДЗ2. Эксперименты
+
+После установки requirements.txt откройте notebooks/03_mlflow.ipynb в JupyterLab.
+Для чтения учебного CSV нужны настройки S3 из ДЗ1.
+В ноутбуке сохранены результаты на учебных объявлениях Airbnb из S3.
+По июньской MAE лучший результат дал min_samples_leaf=1 (79,195 GBP).
+На сентябрьском тесте MAE составила 72,969 GBP против 78,791 GBP
+у исходной модели с min_samples_leaf=3.
+
+Локальный MLflow (пакет mlflow-skinny) сохраняет параметры, метрики и pickle
+каждого леса в artifacts/s3/runs. В таблице june_mae относится
+к валидации, остальные метрики — к сентябрю. Сравниваются только запуски
+текущей серии. Артефакт Docker API не перезаписывается.
