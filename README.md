@@ -145,3 +145,15 @@ python -m src.train --model-path artifacts/model.pkl
 каждого леса в artifacts/s3/runs. В таблице june_mae относится
 к валидации, остальные метрики — к сентябрю. Сравниваются только запуски
 текущей серии. Артефакт Docker API не перезаписывается.
+
+## Проверка данных, модели и API
+
+В Python 3.12 выполните из корня проекта:
+
+```sh
+python -m pip install -r requirements/test.txt
+pytest
+```
+
+Тесты подменяют клиент S3, обучают четыре дерева на десяти строках и запускают
+FastAPI через TestClient с временным файлом модели. Секреты и Docker не нужны.
